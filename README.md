@@ -95,6 +95,3 @@ finance-dashboard-backend/
 ### Dashboard
 - `GET /api/v1/dashboard/summary` - Viewers, Analyst, Admin (Returns total income, total expenses, net balance, category wise map, and recent activities)
 
-## Tradeoffs and Future Improvements
-- Test suites (Jest/Supertest) were omitted for pure simplicity, but would be a critical addition before production.
-- Joi validation layer could be added, currently relying heavily on Mongoose internal validation.
