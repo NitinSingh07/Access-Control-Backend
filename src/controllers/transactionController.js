@@ -1,14 +1,8 @@
 const Transaction = require('../models/Transaction');
 
-// @desc    Get all transactions
-// @route   GET /api/v1/transactions
-// @access  Private (Admin/Analyst see all, Viewer sees all basic list)
-// Enhanced with filtering and pagination
 exports.getTransactions = async (req, res, next) => {
   try {
     let query;
-
-    // Copy req.query
     const reqQuery = { ...req.query };
 
     // Fields to exclude from direct filtering
@@ -35,7 +29,6 @@ exports.getTransactions = async (req, res, next) => {
       query = query.select(fields);
     }
 
-    // Sort
     if (req.query.sort) {
       const sortBy = req.query.sort.split(',').join(' ');
       query = query.sort(sortBy);
@@ -43,7 +36,6 @@ exports.getTransactions = async (req, res, next) => {
       query = query.sort('-date');
     }
 
-    // Pagination
     const page = parseInt(req.query.page, 10) || 1;
     const limit = parseInt(req.query.limit, 10) || 20;
     const startIndex = (page - 1) * limit;
@@ -52,10 +44,7 @@ exports.getTransactions = async (req, res, next) => {
 
     query = query.skip(startIndex).limit(limit);
 
-    // Executing query
     const transactions = await query;
-
-    // Pagination result
     const pagination = {};
 
     if (endIndex < total) {
@@ -83,9 +72,6 @@ exports.getTransactions = async (req, res, next) => {
   }
 };
 
-// @desc    Get single transaction
-// @route   GET /api/v1/transactions/:id
-// @access  Private
 exports.getTransaction = async (req, res, next) => {
   try {
     const transaction = await Transaction.findById(req.params.id).populate({
@@ -106,12 +92,8 @@ exports.getTransaction = async (req, res, next) => {
   }
 };
 
-// @desc    Create new transaction
-// @route   POST /api/v1/transactions
-// @access  Private (Admin only)
 exports.createTransaction = async (req, res, next) => {
   try {
-    // Add user to req.body
     req.body.createdBy = req.user.id;
 
     const transaction = await Transaction.create(req.body);
@@ -125,9 +107,6 @@ exports.createTransaction = async (req, res, next) => {
   }
 };
 
-// @desc    Update transaction
-// @route   PUT /api/v1/transactions/:id
-// @access  Private (Admin only)
 exports.updateTransaction = async (req, res, next) => {
   try {
     let transaction = await Transaction.findById(req.params.id);
@@ -150,9 +129,6 @@ exports.updateTransaction = async (req, res, next) => {
   }
 };
 
-// @desc    Delete transaction
-// @route   DELETE /api/v1/transactions/:id
-// @access  Private (Admin only)
 exports.deleteTransaction = async (req, res, next) => {
   try {
     const transaction = await Transaction.findById(req.params.id);
